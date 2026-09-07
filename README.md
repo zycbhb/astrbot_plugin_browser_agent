@@ -124,7 +124,7 @@ astrbot_plugin_browser_agent/
 
 ### 市场规范合规说明
 
-- 插件身份 = `author/name` = `zyc5211314/astrbot_plugin_browser_agent`；
+- 插件身份 = `author/name` = `Zane/astrbot_plugin_browser_agent`；
 - `registry.json` 根 key 使用 `${author}/${name}`，`$meta.schema_version` 为 `1`；
 - 包内 `metadata.yaml.author/name/version` 与市场记录保持一致。
 
