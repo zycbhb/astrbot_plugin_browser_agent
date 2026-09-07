@@ -111,25 +111,6 @@ astrbot_plugin_browser_agent/
 
 ---
 
-## 📚 发布到插件市场
-
-按官方规范：
-
-1. 将本目录推送到 GitHub 仓库：`https://github.com/zyc5211314/astrbot_plugin_browser_agent`
-2. 确保 `metadata.yaml` 的 `name/author/version/repo` 与仓库一致；
-3. 压缩包大小必须 **< 16MB**；不要包含 `.git`、`__pycache__` 等；
-4. 前往 [AstrBot 插件发布页](https://cloud.astrbot.app/publish) 发布；
-5. 若要自建市场源，可直接引用本仓库的 `registry.json`
-   （需符合 [插件市场 JSON 规范](https://docs.astrbot.app/dev/plugin-market/2026-06-27.html)）。
-
-### 市场规范合规说明
-
-- 插件身份 = `author/name` = `Zane/astrbot_plugin_browser_agent`；
-- `registry.json` 根 key 使用 `${author}/${name}`，`$meta.schema_version` 为 `1`；
-- 包内 `metadata.yaml.author/name/version` 与市场记录保持一致。
-
----
-
 ## 🔒 安全提示
 
 浏览器工具可以让 AI 访问真实网络、上传文件、下载文件。请务必：
@@ -137,7 +118,3 @@ astrbot_plugin_browser_agent/
 - 保持白名单模式开启，只授权可信用户；
 - 不要把插件放在公开、无鉴权的机器人上并关闭限制；
 - 定期关注 AstrBot 日志中的拒绝记录。
-
-## 📄 License
-
-请根据你的选择添加开源许可证（如 MIT）。发布前在仓库根目录放置 `LICENSE` 文件。
