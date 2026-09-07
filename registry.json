@@ -1,18 +1,18 @@
 {
   "$meta": {
     "schema_version": 1,
-    "name": "Zane Plugin Market",
+    "name": "zyc5211314 Plugin Market",
     "version": "2026-06-27",
-    "homepage": "https://github.com/Zane",
-    "repository": "https://github.com/Zane/astrbot_plugin_browser_agent",
-    "description": "个人 AstrBot 插件市场源（示例）。可直接把本文件放到任意可访问的 HTTPS 静态地址，在 AstrBot WebUI 中添加为自定义市场源。",
+    "homepage": "https://github.com/zyc5211314",
+    "repository": "https://github.com/zyc5211314/astrbot_plugin_browser_agent",
+    "description": "个人 AstrBot 插件市场源。可直接把本文件放到任意可访问的 HTTPS 静态地址，在 AstrBot WebUI 中添加为自定义市场源。",
     "updated_at": "2026-09-07T00:00:00Z"
   },
-  "Zane/astrbot_plugin_browser_agent": {
-    "author": "Zane",
+  "zyc5211314/astrbot_plugin_browser_agent": {
+    "author": "zyc5211314",
     "name": "astrbot_plugin_browser_agent",
     "version": "1.0.0",
-    "repo": "https://github.com/Zane/astrbot_plugin_browser_agent",
+    "repo": "https://github.com/zyc5211314/astrbot_plugin_browser_agent",
     "desc": "让 LLM 自主操作浏览器的工具集（18 个工具），支持“管理员 + 白名单”访问控制。"
   }
 }

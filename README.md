@@ -115,7 +115,7 @@ astrbot_plugin_browser_agent/
 
 按官方规范：
 
-1. 将本目录推送到 GitHub 仓库：`https://github.com/Zane/astrbot_plugin_browser_agent`
+1. 将本目录推送到 GitHub 仓库：`https://github.com/zyc5211314/astrbot_plugin_browser_agent`
 2. 确保 `metadata.yaml` 的 `name/author/version/repo` 与仓库一致；
 3. 压缩包大小必须 **< 16MB**；不要包含 `.git`、`__pycache__` 等；
 4. 前往 [AstrBot 插件发布页](https://cloud.astrbot.app/publish) 发布；
@@ -124,7 +124,7 @@ astrbot_plugin_browser_agent/
 
 ### 市场规范合规说明
 
-- 插件身份 = `author/name` = `Zane/astrbot_plugin_browser_agent`；
+- 插件身份 = `author/name` = `zyc5211314/astrbot_plugin_browser_agent`；
 - `registry.json` 根 key 使用 `${author}/${name}`，`$meta.schema_version` 为 `1`；
 - 包内 `metadata.yaml.author/name/version` 与市场记录保持一致。
 

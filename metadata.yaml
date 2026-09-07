@@ -22,7 +22,7 @@ desc: |
   ```
   若未安装，插件仍可加载，但调用工具时会返回安装提示。
 version: 1.0.0
-author: Zane
+author: zyc5211314
 repo: https://github.com/zyc5211314/astrbot_plugin_browser_agent
 astrbot_version: ">=3.5.0"
 social_link: https://github.com/zyc5211314
