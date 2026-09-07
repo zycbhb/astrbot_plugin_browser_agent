@@ -1,0 +1,34 @@
+name: astrbot_plugin_browser_agent
+display_name: AstrBot 浏览器 Agent（白名单版）
+short_desc: 让 LLM 自主操作浏览器的工具集，支持“管理员 + 白名单”访问控制
+desc: |
+  一个供 AstrBot 的 AI Agent 调用、自主操作真实浏览器的**工具插件**。
+
+  内置 18 个浏览器操作工具（打开网页、读取页面、点击、填表、滚动、截图、
+  下拉框、复选框、上传、弹窗、多标签、iframe、Cookie、下载等），
+  让大模型能够像人一样“上网办事”。
+
+  ## 访问控制（重点）
+  - 管理员（WebUI 中配置的管理员）始终可以使用全部浏览器工具；
+  - 是否允许非管理员使用，由插件配置里的**白名单**控制；
+  - 插件的所有配置项只能由管理员在 WebUI 修改，插件本身**不提供**任何
+    聊天内修改配置的指令，普通用户无法改动配置。
+
+  ## 依赖
+  需要 Python 环境安装 playwright 并下载 Chromium：
+  ```bash
+  pip install playwright
+  python -m playwright install chromium        # Linux 还需：python -m playwright install-deps chromium
+  ```
+  若未安装，插件仍可加载，但调用工具时会返回安装提示。
+version: 1.0.0
+author: Zane
+repo: https://github.com/Zane/astrbot_plugin_browser_agent
+astrbot_version: ">=3.5.0"
+social_link: https://github.com/Zane
+tags:
+  - browser
+  - web
+  - automation
+  - agent
+  - acl
