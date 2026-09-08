@@ -11,7 +11,7 @@
   "Zane/astrbot_plugin_browser_agent": {
     "author": "Zane",
     "name": "astrbot_plugin_browser_agent",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "repo": "https://github.com/zycbhb/astrbot_plugin_browser_agent",
     "desc": "让 LLM 自主操作浏览器的工具集（18 个工具），支持“管理员 + 白名单”访问控制。"
   }
