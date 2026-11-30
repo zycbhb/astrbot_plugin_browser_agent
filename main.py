@@ -59,7 +59,7 @@ except Exception as _engine_err:  # pragma: no cover - 依赖缺失路径
 
 
 @register("astrbot_plugin_browser_agent", "Zane",
-          "浏览器 Agent（白名单版）：让 LLM 能自主操作任意网页，仅管理员 / 白名单用户可用", "1.0.0")
+          "浏览器 Agent（白名单版）：让 LLM 能自主操作任意网页，仅管理员 / 白名单用户可用", "1.0.2")
 class BrowserAgentPlugin(Star):
     def __init__(self, context: Context, config: AstrBotConfig = None):
         super().__init__(context)
