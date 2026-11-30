@@ -10,8 +10,11 @@ import base64
 import json
 import os
 import re
+import shlex
+import sys
 from typing import Optional
 
+from playwright.async_api import Error as PlaywrightError
 from playwright.async_api import async_playwright, Page, BrowserContext, Download
 
 
@@ -103,8 +106,24 @@ _browser = BrowserManager()
 #  核心工具 (原有 10 个)
 # ═══════════════════════════════════════════════════════════════
 
-async def browser_open(url: str, wait_until: str = "networkidle") -> dict:
-    page = await _browser.ensure_browser()
+async def browser_open(url: str, wait_until: str = "domcontentloaded") -> dict:
+    try:
+        page = await _browser.ensure_browser()
+    except PlaywrightError as exc:
+        if "Executable doesn't exist" in str(exc):
+            if os.name == "nt":
+                python = "& '" + sys.executable.replace("'", "''") + "'"
+            else:
+                python = shlex.quote(sys.executable)
+            return {
+                "success": False,
+                "error": (
+                    "缺少当前 Playwright 所需的 Chromium。请在 AstrBot 运行环境中，"
+                    "使用运行 AstrBot 的账户执行以下命令后重试（Windows 使用 PowerShell）：\n"
+                    f"{python} -m playwright install chromium"
+                ),
+            }
+        return {"success": False, "error": str(exc)}
     try:
         await page.goto(url, wait_until=wait_until, timeout=30000)
         await page.wait_for_timeout(1500)

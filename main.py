@@ -124,16 +124,21 @@ class BrowserAgentPlugin(Star):
     # ════════════════════════════════════════════════════════════════
 
     @filter.llm_tool(name="browser_open")
-    async def tool_open(self, event: AstrMessageEvent, url: str):
-        """打开一个网页，返回页面标题和可见文本摘要。当用户让你去某个网站查东西、做测试、填表单时，第一个调用此工具。参数说明: url: 要打开的完整网页 URL（包含 https://）"""
+    async def tool_open(self, event: AstrMessageEvent, url: str, wait_until: str = "domcontentloaded", **kwargs):
+        """打开一个网页，返回页面标题和可见文本摘要。当用户让你去某个网站查东西、做测试、填表单时，第一个调用此工具。
+
+        Args:
+            url (str): 要打开的完整网页 URL（包含 https://）
+            wait_until (str): 页面等待条件，默认 domcontentloaded；也可选 load、commit 或 networkidle
+        """
         if err := self._authorize(event, "browser_open"): return err
-        r = await browser_open(url)
+        r = await browser_open(url, wait_until=wait_until)
         if r["success"]:
             return f"📄 {r.get('title','')}\n{r.get('url','')}\n\n{r.get('summary','')[:800]}"
         return f"❌ 打开失败: {r.get('error')}"
 
     @filter.llm_tool(name="browser_read")
-    async def tool_read(self, event: AstrMessageEvent):
+    async def tool_read(self, event: AstrMessageEvent, **kwargs):
         """读取当前页面的可见文本和所有可交互元素（按钮、链接、输入框、下拉框等）。当你需要了解页面上有什么内容、有什么可以点时调用此工具。"""
         if err := self._authorize(event, "browser_read"): return err
         r = await browser_read()
@@ -152,8 +157,13 @@ class BrowserAgentPlugin(Star):
         return "\n".join(lines)
 
     @filter.llm_tool(name="browser_click")
-    async def tool_click(self, event: AstrMessageEvent, selector: str, timeout: float = 10.0):
-        """通过CSS选择器点击页面元素。自动等待元素出现、滚动到可视区域后点击。当你有稳定的CSS选择器时使用。参数说明: selector: 元素的CSS选择器（如 #submit-btn, button.primary） timeout: 等待超时秒数，默认10秒"""
+    async def tool_click(self, event: AstrMessageEvent, selector: str, timeout: float = 10.0, **kwargs):
+        """通过CSS选择器点击页面元素。自动等待元素出现、滚动到可视区域后点击。当你有稳定的CSS选择器时使用。
+
+        Args:
+            selector (str): 元素的CSS选择器（如 #submit-btn, button.primary）
+            timeout (float): 等待超时秒数，默认10秒
+        """
         if err := self._authorize(event, "browser_click"): return err
         r = await browser_click(selector, timeout)
         if r["success"]:
@@ -161,8 +171,12 @@ class BrowserAgentPlugin(Star):
         return f"❌ 点击失败: {r.get('error')}"
 
     @filter.llm_tool(name="browser_click_text")
-    async def tool_click_text(self, event: AstrMessageEvent, text: str):
-        """点击页面上包含指定文本的按钮或链接。例如：点击下一题、提交、A、B、登录等。支持精确匹配，优先找可见可用的元素。参数说明: text: 按钮或链接上显示的文本"""
+    async def tool_click_text(self, event: AstrMessageEvent, text: str, **kwargs):
+        """点击页面上包含指定文本的按钮或链接。例如：点击下一题、提交、A、B、登录等。支持精确匹配，优先找可见可用的元素。
+
+        Args:
+            text (str): 按钮或链接上显示的文本
+        """
         if err := self._authorize(event, "browser_click_text"): return err
         r = await browser_click_text(text)
         if r["success"]:
@@ -170,8 +184,13 @@ class BrowserAgentPlugin(Star):
         return f"❌ 点击「{text}」失败: {r.get('error')}"
 
     @filter.llm_tool(name="browser_type")
-    async def tool_type(self, event: AstrMessageEvent, selector: str, text: str):
-        """在输入框中输入文本。先用 browser_read 查看输入框的选择器，再用此工具填入内容。参数说明: selector: 输入框的 CSS 选择器（如 #username, input[name=q]） text: 要输入的文本内容"""
+    async def tool_type(self, event: AstrMessageEvent, selector: str, text: str, **kwargs):
+        """在输入框中输入文本。先用 browser_read 查看输入框的选择器，再用此工具填入内容。
+
+        Args:
+            selector (str): 输入框的 CSS 选择器（如 #username, input[name=q]）
+            text (str): 要输入的文本内容
+        """
         if err := self._authorize(event, "browser_type"): return err
         r = await browser_type(selector, text)
         if r["success"]:
@@ -179,14 +198,18 @@ class BrowserAgentPlugin(Star):
         return f"❌ 输入失败: {r.get('error')}"
 
     @filter.llm_tool(name="browser_wait")
-    async def tool_wait(self, event: AstrMessageEvent, seconds: float = 2.0):
-        """等待页面加载或固定时长。在点击后、页面跳转后调用，给浏览器足够时间渲染。参数说明: seconds: 等待秒数，默认 2 秒"""
+    async def tool_wait(self, event: AstrMessageEvent, seconds: float = 2.0, **kwargs):
+        """等待页面加载或固定时长。在点击后、页面跳转后调用，给浏览器足够时间渲染。
+
+        Args:
+            seconds (float): 等待秒数，默认 2 秒
+        """
         if err := self._authorize(event, "browser_wait"): return err
         await browser_wait(condition="timeout", timeout=seconds)
         return f"⏱️ 等待 {seconds} 秒"
 
     @filter.llm_tool(name="browser_screenshot")
-    async def tool_screenshot(self, event: AstrMessageEvent):
+    async def tool_screenshot(self, event: AstrMessageEvent, **kwargs):
         """截取当前浏览器页面的截图，返回 base64。当你需要确认页面显示是否正确时调用。"""
         if err := self._authorize(event, "browser_screenshot"): return err
         r = await browser_screenshot()
@@ -195,8 +218,12 @@ class BrowserAgentPlugin(Star):
         return f"❌ 截图失败: {r.get('error')}"
 
     @filter.llm_tool(name="browser_scroll")
-    async def tool_scroll(self, event: AstrMessageEvent, direction: str = "down"):
-        """滚动页面。当页面内容超出屏幕时需要滚动查看。参数说明: direction: 滚动方向。可选值: down（向下）, up（向上）, to_bottom（到底部）, to_top（到顶部）"""
+    async def tool_scroll(self, event: AstrMessageEvent, direction: str = "down", **kwargs):
+        """滚动页面。当页面内容超出屏幕时需要滚动查看。
+
+        Args:
+            direction (str): 滚动方向。可选值: down（向下）, up（向上）, to_bottom（到底部）, to_top（到顶部）
+        """
         if err := self._authorize(event, "browser_scroll"): return err
         r = await browser_scroll(direction=direction)
         if r["success"]:
@@ -204,7 +231,7 @@ class BrowserAgentPlugin(Star):
         return f"❌ 滚动失败: {r.get('error')}"
 
     @filter.llm_tool(name="browser_status")
-    async def tool_status(self, event: AstrMessageEvent):
+    async def tool_status(self, event: AstrMessageEvent, **kwargs):
         """获取浏览器当前状态：当前 URL、页面标题、可交互元素数量、滚动位置。用于确认当前在哪个页面。"""
         if err := self._authorize(event, "browser_status"): return err
         r = await browser_get_state()
@@ -213,15 +240,20 @@ class BrowserAgentPlugin(Star):
         return f"❌ 状态获取失败: {r.get('error')}"
 
     @filter.llm_tool(name="browser_close")
-    async def tool_close(self, event: AstrMessageEvent):
+    async def tool_close(self, event: AstrMessageEvent, **kwargs):
         """关闭浏览器，释放资源。所有操作完成后调用此工具清理。"""
         if err := self._authorize(event, "browser_close"): return err
         await _browser.close()
         return "🛑 浏览器已关闭"
 
     @filter.llm_tool(name="browser_select")
-    async def tool_select(self, event: AstrMessageEvent, selector: str, value: str):
-        """选择下拉框（select）的选项。参数说明: selector: 下拉框的 CSS 选择器  value: 要选中的 option 的 value 或 label 文本"""
+    async def tool_select(self, event: AstrMessageEvent, selector: str, value: str, **kwargs):
+        """选择下拉框（select）的选项。
+
+        Args:
+            selector (str): 下拉框的 CSS 选择器
+            value (str): 要选中的 option 的 value 或 label 文本
+        """
         if err := self._authorize(event, "browser_select"): return err
         r = await browser_select(selector, value)
         if r["success"]:
@@ -229,8 +261,13 @@ class BrowserAgentPlugin(Star):
         return f"❌ 下拉框选择失败: {r.get('error')}"
 
     @filter.llm_tool(name="browser_check")
-    async def tool_check(self, event: AstrMessageEvent, selector: str, checked: bool = True):
-        """勾选或取消勾选复选框/单选框。参数说明: selector: 复选框的 CSS 选择器  checked: true=勾选, false=取消"""
+    async def tool_check(self, event: AstrMessageEvent, selector: str, checked: bool = True, **kwargs):
+        """勾选或取消勾选复选框/单选框。
+
+        Args:
+            selector (str): 复选框的 CSS 选择器
+            checked (bool): true=勾选, false=取消
+        """
         if err := self._authorize(event, "browser_check"): return err
         r = await browser_check(selector, checked)
         if r["success"]:
@@ -238,8 +275,14 @@ class BrowserAgentPlugin(Star):
         return f"❌ 复选框操作失败: {r.get('error')}"
 
     @filter.llm_tool(name="browser_upload")
-    async def tool_upload(self, event: AstrMessageEvent, selector: str, file_content: str, filename: str = "upload.txt"):
-        """上传文件。创建一个临时文件并填入文件选择框。参数说明: selector: 文件选择框 (input[type=file]) 的 CSS 选择器  file_content: 文件内容文本  filename: 文件名"""
+    async def tool_upload(self, event: AstrMessageEvent, selector: str, file_content: str, filename: str = "upload.txt", **kwargs):
+        """上传文件。创建一个临时文件并填入文件选择框。
+
+        Args:
+            selector (str): 文件选择框 (input[type=file]) 的 CSS 选择器
+            file_content (str): 文件内容文本
+            filename (str): 文件名
+        """
         if err := self._authorize(event, "browser_upload"): return err
         r = await browser_upload(selector, file_content, filename)
         if r["success"]:
@@ -247,8 +290,13 @@ class BrowserAgentPlugin(Star):
         return f"❌ 上传失败: {r.get('error')}"
 
     @filter.llm_tool(name="browser_dialog")
-    async def tool_dialog(self, event: AstrMessageEvent, action: str = "accept", text: str = None):
-        """处理浏览器弹窗（alert/confirm/prompt）。先调用 browser_dialog 获取弹窗内容，再 accept 或 dismiss。参数说明: action: accept=确定 dismiss=取消 auto_accept=自动确定 auto_dismiss=自动取消  text: prompt 弹窗的输入文本"""
+    async def tool_dialog(self, event: AstrMessageEvent, action: str = "accept", text: str = None, **kwargs):
+        """处理浏览器弹窗（alert/confirm/prompt）。先调用 browser_dialog 获取弹窗内容，再 accept 或 dismiss。
+
+        Args:
+            action (str): accept=确定 dismiss=取消 auto_accept=自动确定 auto_dismiss=自动取消
+            text (str): prompt 弹窗的输入文本
+        """
         if err := self._authorize(event, "browser_dialog"): return err
         r = await browser_dialog(action, text)
         if r["success"]:
@@ -256,8 +304,13 @@ class BrowserAgentPlugin(Star):
         return f"ℹ️ 弹窗: {r.get('error')}"
 
     @filter.llm_tool(name="browser_tab")
-    async def tool_tab(self, event: AstrMessageEvent, action: str = "list", index: int = 0):
-        """管理多标签页。list=列出所有标签页, switch=切换到指定标签页, new=新建标签页, close=关闭标签页。参数说明: action: list / switch / new / close  index: 标签页索引（从 0 开始）"""
+    async def tool_tab(self, event: AstrMessageEvent, action: str = "list", index: int = 0, **kwargs):
+        """管理多标签页。list=列出所有标签页, switch=切换到指定标签页, new=新建标签页, close=关闭标签页。
+
+        Args:
+            action (str): list / switch / new / close
+            index (int): 标签页索引（从 0 开始）
+        """
         if err := self._authorize(event, "browser_tab"): return err
         r = await browser_tab(action, index)
         if r["success"]:
@@ -273,8 +326,13 @@ class BrowserAgentPlugin(Star):
         return f"❌ 标签页操作失败: {r.get('error')}"
 
     @filter.llm_tool(name="browser_iframe")
-    async def tool_iframe(self, event: AstrMessageEvent, selector: str = "", action: str = "list"):
-        """管理页面中的iframe。list=列出所有iframe, enter=进入指定iframe进行后续操作。参数说明: selector: iframe的CSS选择器（enter时必填） action: list=列出所有iframe, enter=进入iframe"""
+    async def tool_iframe(self, event: AstrMessageEvent, selector: str = "", action: str = "list", **kwargs):
+        """管理页面中的iframe。list=列出所有iframe, enter=进入指定iframe进行后续操作。
+
+        Args:
+            selector (str): iframe的CSS选择器（enter时必填）
+            action (str): list=列出所有iframe, enter=进入iframe
+        """
         if err := self._authorize(event, "browser_iframe"): return err
         r = await browser_iframe(selector, action)
         if r["success"]:
@@ -286,8 +344,13 @@ class BrowserAgentPlugin(Star):
         return f"❌ iframe操作失败: {r.get('error')}"
 
     @filter.llm_tool(name="browser_cookies")
-    async def tool_cookies(self, event: AstrMessageEvent, action: str = "get", data: str = None):
-        """Cookie 管理。get=获取当前所有 Cookie, clear=清除所有 Cookie, set=设置 Cookie（JSON 格式传入）。参数说明: action: get / set / clear  data: set 操作时的 JSON 格式 Cookie 数据"""
+    async def tool_cookies(self, event: AstrMessageEvent, action: str = "get", data: str = None, **kwargs):
+        """Cookie 管理。get=获取当前所有 Cookie, clear=清除所有 Cookie, set=设置 Cookie（JSON 格式传入）。
+
+        Args:
+            action (str): get / set / clear
+            data (str): set 操作时的 JSON 格式 Cookie 数据
+        """
         if err := self._authorize(event, "browser_cookies"): return err
         r = await browser_cookies(action, data)
         if r["success"]:
@@ -301,8 +364,12 @@ class BrowserAgentPlugin(Star):
         return f"❌ Cookie 操作失败: {r.get('error')}"
 
     @filter.llm_tool(name="browser_download")
-    async def tool_download(self, event: AstrMessageEvent, timeout: float = 30.0):
-        """获取最近一次下载的文件。返回文件名和保存路径。参数说明: timeout: 等待下载完成的超时秒数"""
+    async def tool_download(self, event: AstrMessageEvent, timeout: float = 30.0, **kwargs):
+        """获取最近一次下载的文件。返回文件名和保存路径。
+
+        Args:
+            timeout (float): 等待下载完成的超时秒数
+        """
         if err := self._authorize(event, "browser_download"): return err
         r = await browser_download(timeout)
         if r["success"]:
